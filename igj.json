@@ -1,0 +1,12 @@
+{
+ "origen": "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/508d3b3a-cd5b-4208-a27f-68846fb5fc86/download/igj-2026-semestre-2.zip",
+ "nombre": "igj-2026-semestre-2.zip",
+ "bytes": 324393101,
+ "partes": [
+  "IGJ.zip.1",
+  "IGJ.zip.2",
+  "IGJ.zip.3",
+  "IGJ.zip.4"
+ ],
+ "fecha": "2026-12-22"
+}

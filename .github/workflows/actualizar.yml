@@ -1,0 +1,43 @@
+# Actualiza los datos públicos que usa «Elevens - Informes comerciales»:
+#   - Sociedades Cordoba.zip   ediciones nuevas del Boletín Oficial de Córdoba (3ª sección)
+#   - Facturas apocrifas.zip   lista de ARCA
+#   - IGJ.zip.1, .2...         último archivo de la IGJ, partido en pedazos (igj.json los lista)
+# Corre de lunes a viernes a las 23 h de Argentina (2 h UTC del día siguiente) y también a pedido (botón «Run workflow»).
+# Si una fuente no responde, las demás se actualizan igual.
+name: Actualizar datos
+on:
+  schedule:
+    - cron: '0 2 * * 2-6'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Sociedades de Córdoba
+        continue-on-error: true
+        run: python herramientas/actualizar_cordoba.py "Sociedades Cordoba.zip"
+      - name: Facturas apócrifas
+        continue-on-error: true
+        run: python herramientas/actualizar_apocrifas.py
+      - name: IGJ
+        continue-on-error: true
+        run: python herramientas/actualizar_igj.py
+      - name: Guardar (sólo la última versión, para que el repositorio no crezca)
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git config user.name "Elevens (automático)"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan nueva
+          git commit -q -m "Datos al $(date +%d/%m/%Y)"
+          git branch -M main
+          git push -f origin main
